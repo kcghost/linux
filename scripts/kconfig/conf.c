@@ -36,6 +36,7 @@ enum input_mode {
 	yes2modconfig,
 	mod2yesconfig,
 	mod2noconfig,
+	no2modconfig,
 };
 static enum input_mode input_mode = oldaskconfig;
 static int input_mode_opt;
@@ -683,6 +684,7 @@ static const struct option long_opts[] = {
 	{"yes2modconfig", no_argument,       &input_mode_opt, yes2modconfig},
 	{"mod2yesconfig", no_argument,       &input_mode_opt, mod2yesconfig},
 	{"mod2noconfig",  no_argument,       &input_mode_opt, mod2noconfig},
+	{"no2modconfig",  no_argument,       &input_mode_opt, no2modconfig},
 	{NULL, 0, NULL, 0}
 };
 
@@ -712,6 +714,7 @@ static void conf_usage(const char *progname)
 	printf("  --yes2modconfig         Change answers from yes to mod if possible\n");
 	printf("  --mod2yesconfig         Change answers from mod to yes if possible\n");
 	printf("  --mod2noconfig          Change answers from mod to no if possible\n");
+	printf("  --no2modconfig          Change answers from no to mod if possible\n");
 	printf("  (If none of the above is given, --oldaskconfig is the default)\n");
 }
 
@@ -788,6 +791,7 @@ int main(int ac, char **av)
 	case yes2modconfig:
 	case mod2yesconfig:
 	case mod2noconfig:
+	case no2modconfig:
 		conf_read(NULL);
 		break;
 	case allnoconfig:
@@ -872,6 +876,9 @@ int main(int ac, char **av)
 		break;
 	case mod2noconfig:
 		conf_rewrite_tristates(mod, no);
+		break;
+	case no2modconfig:
+		conf_rewrite_tristates(no, mod);
 		break;
 	case oldaskconfig:
 		rootEntry = &rootmenu;
