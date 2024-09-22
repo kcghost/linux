@@ -1907,6 +1907,12 @@ int pci_setup_device(struct pci_dev *dev)
 	pci_info(dev, "[%04x:%04x] type %02x class %#08x\n",
 		 dev->vendor, dev->device, dev->hdr_type, dev->class);
 
+	if (dev->vendor == PCI_VENDOR_ID_NVIDIA && dev->device == 0x1ada) {
+		pci_warn(dev, "ignoring invalid nvidia usb controller\n");
+		pci_release_of_node(dev);
+		return -EIO;
+	}
+
 	/* Device class may be changed after fixup */
 	class = dev->class >> 8;
 

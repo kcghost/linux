@@ -1257,6 +1257,9 @@ static void quirk_usb_early_handoff(struct pci_dev *pdev)
 	if (pdev->vendor == 0x184e)	/* vendor Netlogic */
 		return;
 
+	if (pdev->vendor == PCI_VENDOR_ID_NVIDIA)
+		return;
+
 	/*
 	 * Bypass the Raspberry Pi 4 controller xHCI controller, things are
 	 * taken care of by the board's co-processor.
