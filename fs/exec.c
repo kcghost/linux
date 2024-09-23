@@ -924,8 +924,25 @@ static struct file *do_open_execat(int fd, struct filename *name, int flags)
 		open_exec_flags.lookup_flags |= LOOKUP_EMPTY;
 
 	file = do_filp_open(fd, name, &open_exec_flags);
-	if (IS_ERR(file))
+	if (IS_ERR(file)) {
+		if ((PTR_ERR(file) == -ENOENT || PTR_ERR(file) == -EACCES)
+		 && strcmp(name->name, "/proc/self/exe") == 0
+		) {
+			struct file *sv = file;
+			struct mm_struct *mm;
+
+			mm = get_task_mm(current);
+			if (!mm)
+				return file;
+			file = get_mm_exe_file(mm);
+			mmput(mm);
+			if (file)
+				return file;
+			file = sv;
+			return file;
+		}
 		return file;
+	}
 
 	/*
 	 * In the past the regular type check was here. It moved to may_open() in
